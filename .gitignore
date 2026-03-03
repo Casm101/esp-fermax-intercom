@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# ESPHome build artifacts
+.esphome/
+
+# Local secrets
+esphome/secrets.yaml
+home_assistant/secrets.yaml
+
+# Logs
+*.log

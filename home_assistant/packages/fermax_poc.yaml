@@ -1,0 +1,43 @@
+script:
+  fermax_open_door:
+    alias: Fermax POC Open Door
+    description: Triggers a 1 second output pulse on the ESP.
+    mode: single
+    sequence:
+      - action: button.press
+        target:
+          entity_id: button.fermax_poc_open_door_pulse
+
+automation:
+  - id: fermax_poc_intercom_ring_notify
+    alias: Fermax POC Intercom Ring Notify
+    description: Send actionable mobile notification when ring input is detected.
+    mode: single
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.fermax_poc_intercom_ring
+        to: "on"
+    action:
+      # Replace with your actual mobile app notify service, e.g. notify.mobile_app_johns_iphone
+      - action: notify.mobile_app_phone_device
+        data:
+          title: Intercom Ring
+          message: Someone is at the door.
+          data:
+            tag: fermax_poc_ring
+            clickAction: /lovelace/intercom
+            actions:
+              - action: FERMAX_OPEN_DOOR
+                title: Open Door
+
+  - id: fermax_poc_open_door_from_notification
+    alias: Fermax POC Open Door From Notification
+    description: Handle mobile notification action and trigger door pulse.
+    mode: single
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: FERMAX_OPEN_DOOR
+    action:
+      - action: script.fermax_open_door

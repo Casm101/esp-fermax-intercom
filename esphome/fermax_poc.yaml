@@ -1,0 +1,63 @@
+esphome:
+  name: fermax-poc
+  friendly_name: Fermax POC
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "Fermax POC Fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+binary_sensor:
+  - platform: gpio
+    id: intercom_ring_button
+    name: "Fermax POC Intercom Ring"
+    pin:
+      number: GPIO0
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_press:
+      - logger.log: "Intercom ring simulated by onboard button press."
+
+switch:
+  - platform: gpio
+    id: door_output
+    name: "Fermax POC Door Output"
+    icon: mdi:door
+    pin:
+      number: GPIO2
+      mode:
+        output: true
+    restore_mode: ALWAYS_OFF
+
+button:
+  - platform: template
+    id: open_door_pulse
+    name: "Fermax POC Open Door Pulse"
+    icon: mdi:door-open
+    on_press:
+      - logger.log: "Open door pulse requested."
+      - switch.turn_on: door_output
+      - delay: 1s
+      - switch.turn_off: door_output

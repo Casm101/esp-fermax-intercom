@@ -1,0 +1,23 @@
+title: Intercom
+path: intercom
+icon: mdi:doorbell-video
+badges: []
+cards:
+  - type: entities
+    title: Fermax Intercom POC
+    show_header_toggle: false
+    entities:
+      - entity: binary_sensor.fermax_poc_intercom_ring
+        name: Intercom Ring (GPIO0 button)
+      - entity: switch.fermax_poc_door_output
+        name: Door Output (GPIO2 LED)
+
+  - type: button
+    name: Open Door
+    icon: mdi:door-open
+    show_state: false
+    tap_action:
+      action: call-service
+      service: script.fermax_open_door
+    hold_action:
+      action: none
